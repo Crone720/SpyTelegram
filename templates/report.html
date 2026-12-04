@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpyTelegram — {{TITLE}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --card: #111113;
+    --surface: #18181b;
+    --border: #242428;
+    --border-hover: #3c3c42;
+    --text: #f4f4f5;
+    --muted: #8e8e96;
+    --accent: #38bdf8;
+    --warm: #f59e0b;
+    --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 32px 20px 64px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+    color: var(--text);
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  .brand .meta {
+    color: var(--muted);
+    font-size: 12.5px;
+    margin-top: 2px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    text-decoration: none;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .btn:hover {
+    border-color: var(--border-hover);
+    background: var(--surface);
+  }
+  .btn-primary {
+    background: #fafafa;
+    color: #09090b;
+    border-color: #fafafa;
+    font-weight: 600;
+  }
+  .btn-primary:hover {
+    background: #e4e4e7;
+    border-color: #e4e4e7;
+  }
+  .btn-support {
+    background: #141416;
+    border: 1px solid #2a2a2e;
+    color: #e4e4e7;
+    font-weight: 500;
+  }
+  .btn-support:hover {
+    border-color: #52525b;
+    background: #1e1e22;
+    color: #ffffff;
+  }
+  .btn-support svg {
+    color: #a1a1aa;
+    transition: color 0.15s ease;
+  }
+  .btn-support:hover svg {
+    color: #ffffff;
+  }
+  .icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+  .support-banner {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .support-banner.hidden { display: none; }
+  .support-text {
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 620px;
+  }
+  .support-text strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .support-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  
+  .controls {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+  }
+  .field label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .input, select {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    font-family: var(--font-sans);
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .input:focus, select:focus {
+    border-color: var(--accent);
+  }
+  .date-btn {
+    min-width: 140px;
+    justify-content: space-between;
+    height: 34px;
+    background: var(--bg);
+  }
+  .quick-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .pill:hover, .pill.active {
+    color: var(--text);
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.1);
+  }
+  .stats-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+    padding-top: 6px;
+    border-top: 1px solid rgba(36, 36, 40, 0.8);
+  }
+
+  
+  .cal-popover {
+    position: absolute;
+    top: 60px;
+    left: 0;
+    z-index: 50;
+    width: 268px;
+    background: #131316;
+    border: 1px solid var(--border-hover);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    display: none;
+    user-select: none;
+  }
+  .cal-popover.open { display: block; }
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .cal-title {
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .cal-nav {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .cal-nav:hover { border-color: var(--accent); }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    text-align: center;
+  }
+  .cal-dow {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    padding-bottom: 4px;
+  }
+  .cal-day {
+    position: relative;
+    height: 31px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cal-day:hover {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+  .cal-day.empty {
+    cursor: default;
+    pointer-events: none;
+  }
+  .cal-day.has-logs::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .cal-day.selected {
+    background: var(--accent);
+    color: #09090b;
+    font-weight: 600;
+  }
+  .cal-day.selected.has-logs::after {
+    background: #09090b;
+  }
+  .cal-day.in-range {
+    background: rgba(56, 189, 248, 0.16);
+    color: #e0f2fe;
+  }
+  .cal-foot {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .cal-clear {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-family: var(--font-sans);
+    cursor: pointer;
+    font-size: 12px;
+    padding: 0;
+  }
+
+  
+  .event-btn {
+    min-width: 176px;
+    justify-content: space-between;
+    height: 34px;
+    background: var(--bg);
+  }
+  .event-popover {
+    position: absolute;
+    top: 60px;
+    left: 0;
+    z-index: 50;
+    width: 268px;
+    background: #131316;
+    border: 1px solid var(--border-hover);
+    border-radius: 12px;
+    padding: 10px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    display: none;
+    user-select: none;
+  }
+  .event-popover.open { display: block; }
+  .event-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .event-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 8px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  .event-opt:hover {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+  .event-opt.checked {
+    background: rgba(56, 189, 248, 0.1);
+    border-color: rgba(56, 189, 248, 0.28);
+  }
+  .event-opt-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .ev-check {
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    border: 1px solid var(--border-hover);
+    background: var(--bg);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    color: #09090b;
+  }
+  .event-opt.checked .ev-check {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .ev-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .ev-dot.online { background: #4ade80; }
+  .ev-dot.recently { background: #facc15; }
+  .ev-dot.offline { background: #a1a1aa; }
+  .ev-dot.event { background: #c084fc; }
+  .ev-cnt {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th, td {
+    padding: 11px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+  tr:last-child td { border-bottom: none; }
+  th {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: #0d0d0f;
+    white-space: nowrap;
+  }
+  th.sortable {
+    cursor: pointer;
+    user-select: none;
+  }
+  th.sortable:hover { color: var(--text); }
+  th .sort-ind {
+    margin-left: 4px;
+    color: var(--accent);
+  }
+  tbody tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+  .muted { color: var(--muted); }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .badge-online {
+    background: rgba(34, 197, 94, 0.12);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.28);
+  }
+  .badge-recently {
+    background: rgba(234, 179, 8, 0.12);
+    color: #facc15;
+    border: 1px solid rgba(234, 179, 8, 0.28);
+  }
+  .badge-offline {
+    background: rgba(161, 161, 170, 0.1);
+    color: #d4d4d8;
+    border: 1px solid rgba(161, 161, 170, 0.22);
+  }
+  .badge-event {
+    background: rgba(168, 85, 247, 0.14);
+    color: #c084fc;
+    border: 1px solid rgba(168, 85, 247, 0.3);
+  }
+  .empty-row {
+    text-align: center;
+    color: var(--muted);
+    padding: 28px;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-row">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/>
+            <circle cx="12" cy="12" r="2.5"/>
+          </svg>
+          <h1>SpyTelegram</h1>
+        </div>
+        <div class="meta">Экспорт: {{EXPORTED_AT}} · Записей: <span id="totalCount">0</span></div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="{{GITHUB_REPO_URL}}" target="_blank" rel="noopener">
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          GitHub
+        </a>
+        <a class="btn" href="{{CHANNEL_URL}}" target="_blank" rel="noopener">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5 2 12.5l7 2.2M21 5l-2.5 14-6.5-4.3M21 5 9 14.7m0 0V19l3.2-3.1"/></svg>
+          Telegram
+        </a>
+        <button class="btn btn-support" id="toggleSupportBtn" type="button">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7-4.4-9.2-8.4C1.2 9.2 2.7 5.5 6.4 5.5c2 0 3.5 1.1 4.6 2.5 1.1-1.4 2.6-2.5 4.6-2.5 3.7 0 5.2 3.7 3.6 6.6-2.2 4-9.2 8.4-9.2 8.4Z"/></svg>
+          Поддержать проект
+        </button>
+      </div>
+    </div>
+
+    <div class="support-banner" id="supportBanner">
+      <div class="support-text">
+        <strong>SpyTelegram — бесплатный open-source проект.</strong>
+        Если он оказался полезен, можно поддержать разработку и обновления напрямую:
+      </div>
+      <div class="support-links">
+        <a class="btn btn-support" href="{{XROCKET_URL}}" target="_blank" rel="noopener">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
+          Xrocket
+        </a>
+        <a class="btn btn-support" href="{{CRYPTOBOT_URL}}" target="_blank" rel="noopener">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9Z"/><path d="M2 9h20"/><path d="M12 21 8.5 9 12 3l3.5 6Z"/></svg>
+          Crypto Bot
+        </a>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="controls-row">
+        <div class="field">
+          <label>От даты</label>
+          <button type="button" class="btn date-btn" id="dateFromBtn">
+            <span id="dateFromText">Любая</span>
+            <svg class="icon muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          </button>
+          <div class="cal-popover" id="calPopover"></div>
+        </div>
+
+        <div class="field">
+          <label>До даты</label>
+          <button type="button" class="btn date-btn" id="dateToBtn">
+            <span id="dateToText">Любая</span>
+            <svg class="icon muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          </button>
+        </div>
+
+        <div class="field">
+          <label>От времени</label>
+          <input class="input mono" type="time" id="timeFrom" step="1">
+        </div>
+
+        <div class="field">
+          <label>До времени</label>
+          <input class="input mono" type="time" id="timeTo" step="1">
+        </div>
+
+        <div class="field">
+          <label>События</label>
+          <button type="button" class="btn event-btn" id="eventBtn">
+            <span id="eventBtnText">Все события</span>
+            <svg class="icon muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="event-popover" id="eventPopover"></div>
+        </div>
+
+        <div class="field" id="usernameField">
+          <label>Username</label>
+          <select id="usernameFilter">
+            <option value="">Все пользователи</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Сортировка</label>
+          <select id="sortSelect">
+            <option value="datetime:desc">Дата + время (сначала новые)</option>
+            <option value="datetime:asc">Дата + время (сначала старые)</option>
+            <option value="date:desc">По дате (убыв.)</option>
+            <option value="date:asc">По дате (возр.)</option>
+            <option value="time:desc">По времени (убыв.)</option>
+            <option value="time:asc">По времени (возр.)</option>
+            <option value="event:asc">По событию (А–Я)</option>
+            <option value="event:desc">По событию (Я–А)</option>
+            <option value="username:asc">По username (А–Я)</option>
+            <option value="username:desc">По username (Я–А)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="stats-line">
+        <div class="quick-dates">
+          <button type="button" class="pill active" data-preset="all">Всё время</button>
+          <button type="button" class="pill" data-preset="today">Сегодня</button>
+          <button type="button" class="pill" data-preset="yesterday">Вчера</button>
+          <button type="button" class="pill" data-preset="7d">7 дней</button>
+          <button type="button" class="pill" id="resetBtn">Сбросить всё</button>
+        </div>
+        <div>Показано: <strong id="shownCount">0</strong> из <strong id="totalCount2">0</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="date">Дата <span class="sort-ind" id="ind-date"></span></th>
+            <th class="sortable" data-sort="time">Время <span class="sort-ind" id="ind-time"></span></th>
+            <th>Имя</th>
+            <th class="sortable" data-sort="username">Username <span class="sort-ind" id="ind-username"></span></th>
+            <th>ID</th>
+            <th class="sortable" data-sort="event">Статус / Событие <span class="sort-ind" id="ind-event"></span></th>
+          </tr>
+        </thead>
+        <tbody id="logsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+<script>
+const ALL_LOGS = {{LOGS_JSON}};
+
+const state = {
+  dateFrom: "",
+  dateTo: "",
+  timeFrom: "",
+  timeTo: "",
+  eventCodes: new Set(),
+  username: "",
+  sortBy: "datetime",
+  sortDir: "desc",
+  calTarget: null,
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+};
+
+const EVENT_DEFS = [
+  { code: "online", label: "В сети", dot: "online" },
+  { code: "recently", label: "Был недавно", dot: "recently" },
+  { code: "offline", label: "Не в сети", dot: "offline" },
+  { code: "new_gift", label: "Новые / открытые подарки", dot: "event" },
+  { code: "hidden_gift", label: "Скрытые подарки", dot: "event" },
+  { code: "new_story", label: "Новая история", dot: "event" },
+  { code: "avatar_change", label: "Смена аватарки", dot: "event" },
+  { code: "bio_change", label: "Описание (Bio)", dot: "event" },
+];
+const EVENT_COUNTS = {};
+ALL_LOGS.forEach(r => { EVENT_COUNTS[r.code] = (EVENT_COUNTS[r.code] || 0) + 1; });
+
+const DATES_WITH_LOGS = new Set(ALL_LOGS.map(r => r.date).filter(Boolean));
+const MONTHS_RU = [
+  "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+  "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+];
+
+function escHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function badgeClass(code) {
+  if (code === "online") return "badge-online";
+  if (code === "recently") return "badge-recently";
+  if (["new_gift", "hidden_gift", "new_story", "avatar_change", "bio_change"].includes(code)) return "badge-event";
+  return "badge-offline";
+}
+
+function normalizeTime(t) {
+  if (!t) return "";
+  return t.length === 5 ? t + ":00" : t;
+}
+
+function fmtDateISO(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function initFilters() {
+  document.getElementById("totalCount").textContent = ALL_LOGS.length;
+  document.getElementById("totalCount2").textContent = ALL_LOGS.length;
+
+  const usernames = [...new Set(ALL_LOGS.map(r => r.username).filter(Boolean))].sort();
+  const uSelect = document.getElementById("usernameFilter");
+  usernames.forEach(u => {
+    const opt = document.createElement("option");
+    opt.value = u;
+    opt.textContent = u;
+    uSelect.appendChild(opt);
+  });
+  if (usernames.length <= 1) {
+    document.getElementById("usernameField").style.opacity = "0.75";
+  }
+
+  if (ALL_LOGS.length > 0 && ALL_LOGS[0].date) {
+    const parts = ALL_LOGS[0].date.split("-").map(Number);
+    if (parts.length === 3) {
+      state.calYear = parts[0];
+      state.calMonth = parts[1] - 1;
+    }
+  }
+}
+
+function applyAndRender() {
+  const tFrom = normalizeTime(state.timeFrom);
+  const tTo = normalizeTime(state.timeTo);
+
+  let filtered = ALL_LOGS.filter(r => {
+    if (state.dateFrom && r.date < state.dateFrom) return false;
+    if (state.dateTo && r.date > state.dateTo) return false;
+    if (tFrom && r.time < tFrom) return false;
+    if (tTo && r.time > tTo) return false;
+    if (state.eventCodes.size > 0 && !state.eventCodes.has(r.code)) return false;
+    if (state.username && r.username !== state.username) return false;
+    return true;
+  });
+
+  const dir = state.sortDir === "asc" ? 1 : -1;
+  filtered.sort((a, b) => {
+    let va, vb;
+    if (state.sortBy === "datetime") {
+      va = a.date + " " + a.time;
+      vb = b.date + " " + b.time;
+    } else if (state.sortBy === "date") {
+      va = a.date; vb = b.date;
+    } else if (state.sortBy === "time") {
+      va = a.time; vb = b.time;
+    } else if (state.sortBy === "event") {
+      va = a.text.toLowerCase(); vb = b.text.toLowerCase();
+    } else if (state.sortBy === "username") {
+      va = a.username.toLowerCase(); vb = b.username.toLowerCase();
+    } else {
+      va = a.id; vb = b.id;
+    }
+    if (va < vb) return -1 * dir;
+    if (va > vb) return 1 * dir;
+    return (a.id - b.id) * dir;
+  });
+
+  document.getElementById("shownCount").textContent = filtered.length;
+  document.getElementById("dateFromText").textContent = state.dateFrom || "Любая";
+  document.getElementById("dateToText").textContent = state.dateTo || "Любая";
+  updateEventButtonLabel();
+
+  ["date", "time", "username", "event"].forEach(k => {
+    const el = document.getElementById("ind-" + k);
+    if (!el) return;
+    el.textContent = state.sortBy === k ? (state.sortDir === "asc" ? "↑" : "↓") : "";
+  });
+
+  const tbody = document.getElementById("logsBody");
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-row">Нет записей по выбранным фильтрам</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(r => `
+    <tr>
+      <td class="muted mono">${escHtml(r.date)}</td>
+      <td class="mono">${escHtml(r.time)}</td>
+      <td>${escHtml(r.display)}</td>
+      <td class="mono muted">${escHtml(r.username)}</td>
+      <td class="mono muted">${escHtml(r.uid)}</td>
+      <td><span class="badge ${badgeClass(r.code)}">${escHtml(r.text)}</span></td>
+    </tr>
+  `).join("");
+}
+
+const calPopover = document.getElementById("calPopover");
+
+function renderCalendar() {
+  const y = state.calYear;
+  const m = state.calMonth;
+  const firstDay = new Date(y, m, 1);
+  const startDow = (firstDay.getDay() + 6) % 7;
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+  let cells = "";
+  for (let i = 0; i < startDow; i++) {
+    cells += `<button type="button" class="cal-day empty"></button>`;
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const cls = ["cal-day"];
+    if (DATES_WITH_LOGS.has(iso)) cls.push("has-logs");
+    if (iso === state.dateFrom || iso === state.dateTo) cls.push("selected");
+    else if (state.dateFrom && state.dateTo && iso > state.dateFrom && iso < state.dateTo) cls.push("in-range");
+    cells += `<button type="button" class="${cls.join(" ")}" data-iso="${iso}">${d}</button>`;
+  }
+
+  const modeLabel = state.calTarget === "from" ? "Выберите: От даты" : "Выберите: До даты";
+  calPopover.innerHTML = `
+    <div class="cal-head">
+      <button type="button" class="cal-nav" id="calPrev" aria-label="Предыдущий месяц">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <div class="cal-title">${MONTHS_RU[m]} ${y}</div>
+      <button type="button" class="cal-nav" id="calNext" aria-label="Следующий месяц">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+    <div class="cal-grid">
+      <div class="cal-dow">Пн</div><div class="cal-dow">Вт</div><div class="cal-dow">Ср</div>
+      <div class="cal-dow">Чт</div><div class="cal-dow">Пт</div><div class="cal-dow">Сб</div><div class="cal-dow">Вс</div>
+      ${cells}
+    </div>
+    <div class="cal-foot">
+      <span>${modeLabel}</span>
+      <button type="button" class="cal-clear" id="calClearOne">Очистить</button>
+    </div>
+  `;
+
+  calPopover.querySelector("#calPrev").onclick = e => {
+    e.stopPropagation();
+    state.calMonth--;
+    if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+    renderCalendar();
+  };
+  calPopover.querySelector("#calNext").onclick = e => {
+    e.stopPropagation();
+    state.calMonth++;
+    if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+    renderCalendar();
+  };
+  calPopover.querySelector("#calClearOne").onclick = e => {
+    e.stopPropagation();
+    if (state.calTarget === "from") state.dateFrom = "";
+    else state.dateTo = "";
+    calPopover.classList.remove("open");
+    clearPresetHighlight();
+    applyAndRender();
+  };
+  calPopover.querySelectorAll(".cal-day[data-iso]").forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      const iso = btn.dataset.iso;
+      if (state.calTarget === "from") {
+        state.dateFrom = iso;
+        if (state.dateTo && state.dateTo < iso) state.dateTo = iso;
+      } else {
+        state.dateTo = iso;
+        if (state.dateFrom && state.dateFrom > iso) state.dateFrom = iso;
+      }
+      calPopover.classList.remove("open");
+      clearPresetHighlight();
+      applyAndRender();
+    };
+  });
+}
+
+function openCalendar(target, anchorBtn) {
+  state.calTarget = target;
+  const currentVal = target === "from" ? state.dateFrom : state.dateTo;
+  if (currentVal) {
+    const p = currentVal.split("-").map(Number);
+    if (p.length === 3) { state.calYear = p[0]; state.calMonth = p[1] - 1; }
+  }
+  anchorBtn.parentElement.appendChild(calPopover);
+  renderCalendar();
+  calPopover.classList.add("open");
+}
+
+function clearPresetHighlight() {
+  document.querySelectorAll(".pill[data-preset]").forEach(p => p.classList.remove("active"));
+}
+
+const eventPopover = document.getElementById("eventPopover");
+
+function updateEventButtonLabel() {
+  const el = document.getElementById("eventBtnText");
+  const n = state.eventCodes.size;
+  if (n === 0) {
+    el.textContent = "Все события";
+  } else if (n === 1) {
+    const code = [...state.eventCodes][0];
+    const def = EVENT_DEFS.find(d => d.code === code);
+    el.textContent = def ? def.label : code;
+  } else {
+    el.textContent = `Выбрано: ${n}`;
+  }
+}
+
+function renderEventPopover() {
+  const checkSvg = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+  const itemsHtml = EVENT_DEFS.map(d => {
+    const checked = state.eventCodes.has(d.code);
+    const cnt = EVENT_COUNTS[d.code] || 0;
+    return `
+      <button type="button" class="event-opt ${checked ? "checked" : ""}" data-code="${d.code}">
+        <span class="event-opt-left">
+          <span class="ev-check">${checked ? checkSvg : ""}</span>
+          <span class="ev-dot ${d.dot}"></span>
+          <span>${escHtml(d.label)}</span>
+        </span>
+        <span class="ev-cnt">${cnt}</span>
+      </button>
+    `;
+  }).join("");
+
+  eventPopover.innerHTML = `
+    <div class="event-list">${itemsHtml}</div>
+    <div class="cal-foot">
+      <button type="button" class="cal-clear" id="evSelectAll">Выбрать все</button>
+      <button type="button" class="cal-clear" id="evClear">Очистить</button>
+    </div>
+  `;
+
+  eventPopover.querySelectorAll(".event-opt[data-code]").forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      const code = btn.dataset.code;
+      if (state.eventCodes.has(code)) state.eventCodes.delete(code);
+      else state.eventCodes.add(code);
+      renderEventPopover();
+      applyAndRender();
+    };
+  });
+
+  eventPopover.querySelector("#evSelectAll").onclick = e => {
+    e.stopPropagation();
+    EVENT_DEFS.forEach(d => state.eventCodes.add(d.code));
+    renderEventPopover();
+    applyAndRender();
+  };
+
+  eventPopover.querySelector("#evClear").onclick = e => {
+    e.stopPropagation();
+    state.eventCodes.clear();
+    renderEventPopover();
+    applyAndRender();
+  };
+}
+
+document.getElementById("eventBtn").onclick = e => {
+  e.stopPropagation();
+  calPopover.classList.remove("open");
+  if (eventPopover.classList.contains("open")) {
+    eventPopover.classList.remove("open");
+  } else {
+    renderEventPopover();
+    eventPopover.classList.add("open");
+  }
+};
+
+document.getElementById("dateFromBtn").onclick = e => {
+  e.stopPropagation();
+  eventPopover.classList.remove("open");
+  openCalendar("from", e.currentTarget);
+};
+document.getElementById("dateToBtn").onclick = e => {
+  e.stopPropagation();
+  eventPopover.classList.remove("open");
+  openCalendar("to", e.currentTarget);
+};
+document.addEventListener("click", e => {
+  if (!calPopover.contains(e.target)) calPopover.classList.remove("open");
+  if (!eventPopover.contains(e.target)) eventPopover.classList.remove("open");
+});
+
+document.getElementById("timeFrom").oninput = e => { state.timeFrom = e.target.value; applyAndRender(); };
+document.getElementById("timeTo").oninput = e => { state.timeTo = e.target.value; applyAndRender(); };
+document.getElementById("usernameFilter").onchange = e => { state.username = e.target.value; applyAndRender(); };
+
+document.getElementById("sortSelect").onchange = e => {
+  const [by, dir] = e.target.value.split(":");
+  state.sortBy = by;
+  state.sortDir = dir;
+  applyAndRender();
+};
+
+document.querySelectorAll("th.sortable").forEach(th => {
+  th.onclick = () => {
+    const key = th.dataset.sort;
+    if (state.sortBy === key) {
+      state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+    } else {
+      state.sortBy = key;
+      state.sortDir = key === "event" || key === "username" ? "asc" : "desc";
+    }
+    const selVal = `${state.sortBy}:${state.sortDir}`;
+    const sel = document.getElementById("sortSelect");
+    if ([...sel.options].some(o => o.value === selVal)) sel.value = selVal;
+    applyAndRender();
+  };
+});
+
+document.querySelectorAll(".pill[data-preset]").forEach(btn => {
+  btn.onclick = () => {
+    clearPresetHighlight();
+    btn.classList.add("active");
+    const preset = btn.dataset.preset;
+    const now = new Date();
+    if (preset === "all") {
+      state.dateFrom = ""; state.dateTo = "";
+    } else if (preset === "today") {
+      const iso = fmtDateISO(now);
+      state.dateFrom = iso; state.dateTo = iso;
+    } else if (preset === "yesterday") {
+      const y = new Date(now); y.setDate(y.getDate() - 1);
+      const iso = fmtDateISO(y);
+      state.dateFrom = iso; state.dateTo = iso;
+    } else if (preset === "7d") {
+      const d7 = new Date(now); d7.setDate(d7.getDate() - 6);
+      state.dateFrom = fmtDateISO(d7); state.dateTo = fmtDateISO(now);
+    }
+    applyAndRender();
+  };
+});
+
+document.getElementById("resetBtn").onclick = () => {
+  state.dateFrom = ""; state.dateTo = "";
+  state.timeFrom = ""; state.timeTo = "";
+  state.eventCodes.clear(); state.username = "";
+  state.sortBy = "datetime"; state.sortDir = "desc";
+  document.getElementById("timeFrom").value = "";
+  document.getElementById("timeTo").value = "";
+  document.getElementById("usernameFilter").value = "";
+  document.getElementById("sortSelect").value = "datetime:desc";
+  clearPresetHighlight();
+  document.querySelector('.pill[data-preset="all"]').classList.add("active");
+  applyAndRender();
+};
+
+document.getElementById("toggleSupportBtn").onclick = () => {
+  document.getElementById("supportBanner").classList.toggle("hidden");
+};
+
+initFilters();
+applyAndRender();
+</script>
+</body>
+</html>

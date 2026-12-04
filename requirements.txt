@@ -1,0 +1,8 @@
+pyrofork>=2.3.45
+tgcrypto-pyrofork>=1.2.8
+qrcode>=7.4.2
+aiosqlite>=0.20.0
+rich>=13.7.0
+winotify>=1.1.0
+PySocks>=1.7.1
+prompt_toolkit>=3.0.48
